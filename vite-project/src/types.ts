@@ -1,18 +1,22 @@
-// src/types.ts
-
-// Описуємо одного учасника лотереї
 export interface Participant {
-    id: string; // Унікальний ID, потрібен для React
+    id: string;
     name: string;
-    dob: string; // Дата народження, yyyy-mm-dd
+    dob: string;
     email: string;
     phone: string;
+    // Додаємо індексну сигнатуру для сортування
+    [key: string]: any;
 }
 
-// Описуємо, як виглядає об'єкт з помилками для нашої форми
 export interface FormErrors {
     name?: string;
     dob?: string;
     email?: string;
     phone?: string;
+}
+
+// Новий тип для конфігурації сортування
+export interface SortConfig {
+    key: keyof Participant;
+    direction: 'asc' | 'desc';
 }

@@ -1,31 +1,61 @@
-// src/components/ParticipantForm.tsx
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import type { FormErrors, Participant } from '../types';
+import Button from './ui/Button';
+import Input from './ui/Input';
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_REGEX = /^\+?3?8?(0\d{9})$/;
 
 interface FormProps {
-    onAddParticipant: (participant: Omit<Participant, 'id'>) => void;
+    participants: Participant[];
+    onAddParticipant?: (participant: Omit<Participant, 'id'>) => void;
+
+    existingParticipant?: Participant | null;
+    onUpdateParticipant?: (participant: Participant) => void;
 }
 
-// Регулярні вирази для валідації
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE_REGEX = /^\+?3?8?(0\d{9})$/; // Простий приклад для +380.../0...
-
-const ParticipantForm: React.FC<FormProps> = ({ onAddParticipant }) => {
-    const [name, setName] = useState('');
-    const [dob, setDob] = useState('');
-    const [email, setEmail] = useState('');
-    const [phone, setPhone] = useState('');
+const ParticipantForm: React.FC<FormProps> = ({
+                                                  participants,
+                                                  onAddParticipant,
+                                                  existingParticipant,
+                                                  onUpdateParticipant
+                                              }) => {
+    const [formData, setFormData] = useState({ name: '', dob: '', email: '', phone: '' });
     const [errors, setErrors] = useState<FormErrors>({});
-    const [wasValidated, setWasValidated] = useState(false);
+
+    const isEditMode = !!existingParticipant;
+
+    useEffect(() => {
+        if (existingParticipant) {
+            setFormData({
+                name: existingParticipant.name,
+                dob: existingParticipant.dob,
+                email: existingParticipant.email,
+                phone: existingParticipant.phone,
+            });
+            setErrors({});
+        }
+    }, [existingParticipant]);
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { id, value } = e.target;
+        setFormData(prev => ({ ...prev, [id]: value }));
+    };
 
     const validate = (): boolean => {
         const newErrors: FormErrors = {};
+        const { name, dob, email, phone } = formData;
 
         if (!name.trim()) newErrors.name = "Ім'я є обов'язковим";
         if (!email.trim()) {
             newErrors.email = "Email є обов'язковим";
         } else if (!EMAIL_REGEX.test(email)) {
             newErrors.email = 'Введіть коректний email';
+        } else {
+            const isDuplicate = participants.some(p =>
+                p.email === email && p.id !== existingParticipant?.id
+            );
+            if (isDuplicate) newErrors.email = 'Цей email вже використовується';
         }
 
         if (!phone.trim()) {
@@ -45,92 +75,65 @@ const ParticipantForm: React.FC<FormProps> = ({ onAddParticipant }) => {
     };
 
     const clearForm = () => {
-        setName('');
-        setDob('');
-        setEmail('');
-        setPhone('');
+        setFormData({ name: '', dob: '', email: '', phone: '' });
         setErrors({});
-        setWasValidated(false); // Важливо: скидаємо валідацію
     };
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        setWasValidated(true);
+        if (!validate()) return;
 
-        const isValid = validate();
-
-        if (isValid) {
-            onAddParticipant({ name, dob, email, phone });
+        if (isEditMode && onUpdateParticipant) {
+            onUpdateParticipant({ ...existingParticipant, ...formData });
+        } else if (onAddParticipant) {
+            onAddParticipant(formData);
             clearForm();
         }
     };
 
     return (
         <form onSubmit={handleSubmit} noValidate className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-800 mb-2">REGISTER FORM</h2>
-            <p className="text-gray-600 mb-6">Please fill in all the fields.</p>
+            {!isEditMode && (
+                <>
+                    <h2 className="text-2xl font-bold text-gray-800 mb-2">REGISTER FORM</h2>
+                    <p className="text-gray-600 mb-6">Please fill in all the fields.</p>
+                </>
+            )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-                {/* Поле Name */}
-                <div>
-                    <label htmlFor="name" className="block text-sm font-medium text-gray-700">Name</label>
-                    <input
-                        type="text" id="name" value={name}
-                        onChange={e => setName(e.target.value)}
-                        onBlur={wasValidated ? validate : undefined}
-                        className={`mt-1 block w-full px-3 py-2 border rounded-md shadow-sm ${errors.name ? 'border-red-500' : 'border-gray-300'}`}
-                    />
-                    {errors.name && <p className="mt-1 text-sm text-red-600">{errors.name}</p>}
-                </div>
-
-                {/* Поле Date of Birth */}
-                <div>
-                    <label htmlFor="dob" className="block text-sm font-medium text-gray-700">Date of Birth</label>
-                    <input
-                        type="date" id="dob" value={dob}
-                        onChange={e => setDob(e.target.value)}
-                        onBlur={wasValidated ? validate : undefined}
-                        className={`mt-1 block w-full px-3 py-2 border rounded-md shadow-sm ${errors.dob ? 'border-red-500' : 'border-gray-300'}`}
-                    />
-                    {errors.dob && <p className="mt-1 text-sm text-red-600">{errors.dob}</p>}
-                </div>
-
-                {/* Поле Email */}
-                <div>
-                    <label htmlFor="email" className="block text-sm font-medium text-gray-700">Email</label>
-                    <input
-                        type="email" id="email" value={email}
-                        onChange={e => setEmail(e.target.value)}
-                        onBlur={wasValidated ? validate : undefined}
-                        className={`mt-1 block w-full px-3 py-2 border rounded-md shadow-sm ${errors.email ? 'border-red-500' : 'border-gray-300'}`}
-                    />
-                    {errors.email && <p className="mt-1 text-sm text-red-600">{errors.email}</p>}
-                </div>
-
-                {/* Поле Phone number */}
-                <div>
-                    <label htmlFor="phone" className="block text-sm font-medium text-gray-700">Phone number</label>
-                    <input
-                        type="tel" id="phone" value={phone}
-                        onChange={e => setPhone(e.target.value)}
-                        onBlur={wasValidated ? validate : undefined}
-                        className={`mt-1 block w-full px-3 py-2 border rounded-md shadow-sm ${errors.phone ? 'border-red-500' : 'border-gray-300'}`}
-                    />
-                    {errors.phone && <p className="mt-1 text-sm text-red-600">{errors.phone}</p>}
-                </div>
+                <Input
+                    label="Name" id="name" type="text"
+                    value={formData.name}
+                    onChange={handleChange}
+                    error={errors.name}
+                />
+                <Input
+                    label="Date of Birth" id="dob" type="date"
+                    value={formData.dob}
+                    onChange={handleChange}
+                    error={errors.dob}
+                />
+                <Input
+                    label="Email" id="email" type="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    error={errors.email}
+                />
+                <Input
+                    label="Phone number" id="phone" type="tel"
+                    value={formData.phone}
+                    onChange={handleChange}
+                    error={errors.phone}
+                />
             </div>
 
-            {/* Кнопка Save */}
             <div className="flex justify-end mt-8">
-                <button
-                    type="submit"
-                    className="px-6 py-2 bg-blue-600 text-white rounded-md shadow hover:bg-blue-700"
-                >
-                    Save
-                </button>
+                <Button type="submit">
+                    {isEditMode ? 'Оновити дані' : 'Save'}
+                </Button>
             </div>
-            <hr className="my-8 border-gray-300" />
+
+            {!isEditMode && <hr className="my-8 border-gray-300" />}
         </form>
     );
 };
