@@ -1,11 +1,12 @@
 import React from 'react';
-import type {Participant} from '../types';
+// 1. Використовуємо 'User'
+import type { User } from '../types';
 import Button from './ui/Button';
 
 interface WinnersProps {
-    winners: Participant[];
+    winners: User[]; // 2. Тип 'User'
     onSelectWinner: () => void;
-    onRemoveWinner: (id: string) => void;
+    onRemoveWinner: (id: number) => void; // 3. ID тепер 'number'
     isNewWinnerDisabled: boolean;
 }
 
@@ -26,7 +27,8 @@ const WinnersBlock: React.FC<WinnersProps> = ({
                             key={winner.id}
                             className="flex items-center bg-blue-100 text-blue-800 text-sm font-medium px-3 py-1 rounded-full"
                         >
-                          {winner.name}
+                          {/* 4. Використовуємо 'name' */}
+                            {winner.name}
                             <button
                                 onClick={() => onRemoveWinner(winner.id)}
                                 className="ml-2 text-blue-600 hover:text-blue-800 font-bold"

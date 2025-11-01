@@ -1,9 +1,10 @@
 import React from 'react';
-import type { Participant } from '../types';
+// 1. Використовуємо 'User'
+import type { User } from '../types';
 import Button from './ui/Button';
 
 interface ConfirmDeleteProps {
-    participant: Participant | null;
+    participant: User | null; // 2. Тип 'User'
     onConfirm: () => void;
     onCancel: () => void;
 }
@@ -15,6 +16,7 @@ const ConfirmDelete: React.FC<ConfirmDeleteProps> = ({ participant, onConfirm, o
         <div>
             <p className="text-gray-700 mb-6">
                 Ви дійсно бажаєте видалити учасника
+                {/* 3. Використовуємо 'name' */}
                 <strong className="mx-1">{participant.name}</strong>
                 (<span className="text-gray-500">{participant.email}</span>)?
             </p>

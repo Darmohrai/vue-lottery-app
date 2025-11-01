@@ -1,13 +1,16 @@
-// src/main.ts
+// src/main.tsx
 
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import App from './App.tsx'     // 1. Імпортуємо твій головний компонент
-import './index.css'   // 2. Імпортуємо твої стилі Tailwind
+import App from './App.tsx'
+import './index.css'
+import { BrowserRouter } from 'react-router-dom'; // <-- 1. Імпортуємо роутер
 
-// 3. Це стандартний спосіб React "ввімкнути" твій додаток
+// 2. Це стандартний спосіб React "ввімкнути" твій додаток
 ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
-        <App />
+        <BrowserRouter> {/* <-- 3. Обгортаємо <App /> */}
+            <App />
+        </BrowserRouter>
     </React.StrictMode>,
 )
